@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gastos da família</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/styles.css">
+<script src="/config.js"></script>
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+
+<!-- Carregando -->
+<section class="screen center" id="s-loading"><p class="muted">Carregando…</p></section>
+
+<!-- Configuração faltando -->
+<section class="screen center" id="s-config" hidden>
+<div class="box"><div class="brand"><i aria-hidden="true"></i>Gastos da família</div>
+<h1>Falta configurar</h1>
+<p>As variáveis SUPABASE_URL e SUPABASE_ANON_KEY não foram definidas na Vercel. Veja o README do repositório.</p></div>
+</section>
+
+<!-- Login -->
+<section class="screen center" id="s-login" hidden>
+<form class="box" id="f-login">
+<div class="brand"><i aria-hidden="true"></i>Gastos da família</div>
+<h1>Entrar</h1>
+<label>E-mail<input id="l-email" type="email" autocomplete="username" required></label>
+<label>Senha<input id="l-pass" type="password" autocomplete="current-password"></label>
+<button class="btn" type="submit">Entrar</button>
+<div class="or">ou</div>
+<button class="btn g" type="button" id="b-magic">Receber link de acesso por e-mail</button>
+<button class="link" type="button" id="b-forgot">Esqueci a senha</button>
+<p class="msg" id="login-msg" role="status"></p>
+<p class="muted small">Acesso só para membros convidados.</p>
+</form>
+</section>
+
+<!-- Segundo fator -->
+<section class="screen center" id="s-mfa" hidden>
+<form class="box" id="f-mfa">
+<div class="brand"><i aria-hidden="true"></i>Gastos da família</div>
+<h1>Código de verificação</h1>
+<p>Digite o código de 6 dígitos do seu app autenticador.</p>
+<label>Código<input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+<button class="btn" type="submit">Confirmar</button>
+<button class="link" type="button" data-act="logout">Sair</button>
+<p class="msg" id="mfa-msg" role="status"></p>
+</form>
+</section>
+
+<!-- Definir senha (convite ou recuperação) -->
+<section class="screen center" id="s-password" hidden>
+<form class="box" id="f-password">
+<div class="brand"><i aria-hidden="true"></i>Gastos da família</div>
+<h1>Defina sua senha</h1>
+<label>Nova senha<input id="np1" type="password" autocomplete="new-password" minlength="10" required></label>
+<label>Repita a senha<input id="np2" type="password" autocomplete="new-password" minlength="10" required></label>
+<button class="btn" type="submit">Salvar senha</button>
+<p class="msg" id="pw-msg" role="status"></p>
+<p class="muted small">Use pelo menos 10 caracteres.</p>
+</form>
+</section>
+
+<!-- Primeiro acesso: criar a família -->
+<section class="screen center" id="s-setup" hidden>
+<form class="box" id="f-setup">
+<div class="brand"><i aria-hidden="true"></i>Gastos da família</div>
+<h1>Primeiro acesso</h1>
+<p>Você ainda não participa de nenhuma família. Se foi convidado, peça para quem convidou conferir o seu e-mail na lista de convites. Se é o primeiro da casa, crie a família.</p>
+<label>Seu nome<input id="su-name" maxlength="40" required></label>
+<label>Nome da família<input id="su-family" maxlength="80" required placeholder="Ex.: Família Silva"></label>
+<button class="btn" type="submit">Criar família</button>
+<button class="btn g" type="button" id="b-recheck">Já fui convidado, verificar de novo</button>
+<button class="link" type="button" data-act="logout">Sair</button>
+<p class="msg" id="setup-msg" role="status"></p>
+</form>
+</section>
+
+<!-- App -->
+<div class="screen" id="s-app" hidden>
+<header>
+<div class="bar">
+<div class="brand"><i aria-hidden="true"></i><span id="fam-name">Gastos da família</span></div>
+<nav aria-label="Telas">
+<a href="#painel">Painel</a>
+<a href="#lancamentos">Lançamentos</a>
+<a href="#contas">Contas</a>
+<a href="#viagens">Viagens</a>
+<a href="#familia">Família</a>
+</nav>
+<div class="who"><span id="me-name"></span><button class="btn g" type="button" data-act="logout">Sair</button></div>
+</div>
+</header>
+<main>
+<p class="msg" id="app-msg" role="status"></p>
+
+<section class="view" id="v-painel">
+<div class="top"><h1>Painel do mês</h1>
+<div class="mon"><button class="ib" type="button" data-m="-1" aria-label="Mês anterior">‹</button><b id="mlabel"></b><button class="ib" type="button" data-m="1" aria-label="Próximo mês">›</button></div></div>
+<div class="hero">
+<div class="slab"><small>Saldo do mês</small><div class="big" id="saldo"></div>
+<div class="row"><div><span>Receitas</span><b id="rec"></b></div><div><span>Despesas</span><b id="desp"></b></div><div><span>Contas em aberto no mês</span><b id="apagar"></b></div></div></div>
+<div class="card"><h2>Gasto por categoria</h2><div id="cats"></div></div>
+</div>
+<div class="grid2">
+<div class="card"><h2>Próximas contas</h2><ul class="list" id="prox"></ul></div>
+<div class="card"><h2>Próxima viagem</h2><div id="ptrip"></div></div>
+</div>
+</section>
+
+<section class="view" id="v-lancamentos" hidden>
+<div class="top"><h1>Lançamentos</h1>
+<div class="acts"><button class="btn g" type="button" id="b-csv">Exportar CSV</button><button class="btn y" type="button" id="b-new-tx">Novo lançamento</button></div></div>
+<form class="add" id="f-tx" hidden>
+<label class="wide">Descrição<input id="tx-desc" maxlength="120" required></label>
+<label>Valor total (R$)<input id="tx-val" inputmode="decimal" required placeholder="0,00"></label>
+<label>Tipo<select id="tx-kind"><option value="d">Despesa</option><option value="r">Receita</option></select></label>
+<label>Categoria<select id="tx-cat"></select></label>
+<label>Data<input id="tx-date" type="date" required></label>
+<label>Pagamento<select id="tx-pay"></select></label>
+<label>Parcelas<input id="tx-inst" type="number" min="1" max="48" value="1"></label>
+<label>Viagem<select id="tx-trip"></select></label>
+<div class="go"><button class="btn" type="submit">Salvar</button></div>
+</form>
+<div class="tools">
+<input id="q" type="search" placeholder="Buscar descrição" aria-label="Buscar descrição">
+<select id="fc" aria-label="Filtrar categoria"></select>
+<select id="fw" aria-label="Filtrar pessoa"></select>
+</div>
+<div class="card tight"><table class="stack"><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Pagamento</th><th>Quem</th><th class="n">Valor</th><th><span class="sr">Ações</span></th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="muted" id="tot"></p>
+</section>
+
+<section class="view" id="v-contas" hidden>
+<div class="top"><h1>Contas a pagar</h1><p class="muted" id="ctot"></p></div>
+<div class="grid2">
+<div class="card"><h2>Contas</h2>
+<ul class="list" id="bills"></ul>
+<details class="more"><summary>Nova conta</summary>
+<form class="mini" id="f-bill">
+<label>Nome<input id="bl-name" maxlength="80" required></label>
+<label>Valor (R$)<input id="bl-val" inputmode="decimal" required></label>
+<label>Vencimento<input id="bl-due" type="date" required></label>
+<label>Categoria<select id="bl-cat"></select></label>
+<label class="inline"><input id="bl-rec" type="checkbox"> Repete todo mês</label>
+<button class="btn" type="submit">Adicionar conta</button>
+</form></details>
+</div>
+<div class="card"><h2>Cartões</h2>
+<ul class="list" id="cards"></ul>
+<details class="more"><summary>Novo cartão</summary>
+<form class="mini" id="f-card">
+<label>Apelido<input id="cd-nick" maxlength="40" required placeholder="Ex.: Cartão azul"></label>
+<label>4 últimos dígitos<input id="cd-last4" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></label>
+<label>Dia de fechamento<input id="cd-close" type="number" min="1" max="31" required></label>
+<label>Dia de vencimento<input id="cd-due" type="number" min="1" max="31" required></label>
+<button class="btn" type="submit">Adicionar cartão</button>
+</form></details>
+<p class="muted small">Guarde só o apelido e os 4 últimos dígitos. Nunca o número inteiro.</p>
+</div>
+</div>
+</section>
+
+<section class="view" id="v-viagens" hidden>
+<div class="top"><h1>Viagens</h1></div>
+<div class="trips" id="trips"></div>
+<details class="more card"><summary>Nova viagem</summary>
+<form class="mini" id="f-trip">
+<label>Destino<input id="tr-dest" maxlength="80" required></label>
+<label>Ida<input id="tr-start" type="date" required></label>
+<label>Volta<input id="tr-end" type="date" required></label>
+<label>Orçamento (R$)<input id="tr-budget" inputmode="decimal" placeholder="0,00"></label>
+<button class="btn" type="submit">Adicionar viagem</button>
+</form></details>
+</section>
+
+<section class="view" id="v-familia" hidden>
+<div class="top"><h1>Família</h1></div>
+<div class="grid2">
+<div class="card"><h2>Membros</h2><ul class="list" id="members"></ul>
+<div id="invites-box" hidden>
+<h3>Convites</h3>
+<ul class="list" id="invites"></ul>
+<form class="mini" id="f-invite">
+<label>E-mail de quem vai entrar<input id="iv-email" type="email" required></label>
+<button class="btn" type="submit">Liberar este e-mail</button>
+</form>
+<p class="muted small">Depois de liberar, envie o convite pelo painel da Supabase (Authentication, Users, Invite user) para o mesmo e-mail.</p>
+</div>
+</div>
+<div class="card"><h2>Minha conta</h2>
+<form class="mini" id="f-me">
+<label>Meu nome<input id="me-display" maxlength="40" required></label>
+<button class="btn g" type="submit">Salvar nome</button>
+</form>
+<form class="mini" id="f-newpass">
+<label>Nova senha<input id="mp1" type="password" autocomplete="new-password" minlength="10" required></label>
+<button class="btn g" type="submit">Trocar senha</button>
+</form>
+<h3>Segundo fator</h3>
+<div id="mfa-box"></div>
+</div>
+</div>
+<div class="card spaced"><h2>Orçamento por categoria</h2>
+<form id="f-budget"><div id="budgets"></div><button class="btn g" type="submit">Salvar orçamentos</button></form>
+</div>
+</section>
+</main>
+</div>
+</body>
+</html>

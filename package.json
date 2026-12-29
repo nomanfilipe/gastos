@@ -1,0 +1,12 @@
+{
+  "name": "gastos",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Finanças da família: gastos, contas, cartões e viagens, com login para cada membro.",
+  "scripts": {
+    "build": "node scripts/write-config.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
