@@ -121,7 +121,7 @@
 <label>Valor total (R$)<input id="tx-val" inputmode="decimal" required placeholder="0,00"></label>
 <label>Tipo<select id="tx-kind"><option value="d">Despesa</option><option value="r">Receita</option></select></label>
 <label>Categoria<select id="tx-cat"></select></label>
-<label>Data<input id="tx-date" type="date" required></label>
+<label>Data<input id="tx-date" type="date" min="2027-01-01" required></label>
 <label>Pagamento<select id="tx-pay"></select></label>
 <label>Parcelas<input id="tx-inst" type="number" min="1" max="48" value="1"></label>
 <label>Viagem<select id="tx-trip"></select></label>
@@ -145,7 +145,7 @@
 <form class="mini" id="f-bill">
 <label>Nome<input id="bl-name" maxlength="80" required></label>
 <label>Valor (R$)<input id="bl-val" inputmode="decimal" required></label>
-<label>Vencimento<input id="bl-due" type="date" required></label>
+<label>Vencimento<input id="bl-due" type="date" min="2027-01-01" required></label>
 <label>Categoria<select id="bl-cat"></select></label>
 <label class="inline"><input id="bl-rec" type="checkbox"> Repete todo mês</label>
 <button class="btn" type="submit">Adicionar conta</button>

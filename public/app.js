@@ -47,10 +47,14 @@ const cfg = window.GASTOS_CONFIG || {};
 const sb = cfg.url && cfg.anonKey ? createClient(cfg.url, cfg.anonKey) : null;
 const needPasswordFromLink = /type=(invite|recovery)/.test(location.hash);
 
+// O controle começa em janeiro de 2027: nada antes disso aparece nem pode ser lançado.
+const START_MONTH = '2027-01';
+const START_DATE = START_MONTH + '-01';
+
 const S = {
   user: null, family: null, role: 'member', members: [], invites: [],
   cats: [], cards: [], trips: [], bookings: [], tx: [], bills: [],
-  month: today().slice(0, 7), openCat: null,
+  month: [today().slice(0, 7), START_MONTH].sort().pop(), openCat: null,
 };
 
 const SCREENS = ['loading', 'config', 'login', 'mfa', 'password', 'setup', 'app'];
@@ -184,7 +188,7 @@ document.addEventListener('click', async (e) => {
 // ---------- dados ----------
 async function loadAll() {
   const fid = S.family.id;
-  const since = addMonths(today(), -24);
+  const since = [addMonths(today(), -24), START_DATE].sort().pop();
   const q = (t, sel = '*') => sb.from(t).select(sel).eq('family_id', fid);
   const [cats, cards, trips, bookings, tx, bills, members] = await Promise.all([
     q('categories').order('sort').order('name'),
@@ -250,12 +254,13 @@ function fillSelects() {
   $('fw').innerHTML = opt('', 'Todos') + S.members.map((m) => opt(m.user_id, m.display_name || 'Membro', m.user_id === keepFw)).join('');
   const keepBl = $('bl-cat').value;
   $('bl-cat').innerHTML = S.cats.filter((c) => c.kind === 'd').map((c) => opt(c.id, c.name, c.id === keepBl)).join('');
-  if (!$('tx-date').value) $('tx-date').value = today();
+  if (!$('tx-date').value) $('tx-date').value = [today(), START_DATE].sort().pop();
 }
 
 function renderPainel() {
   const [y, m] = S.month.split('-').map(Number);
   $('mlabel').textContent = `${MESES[m - 1]} ${y}`;
+  document.querySelector('[data-m="-1"]').disabled = S.month <= START_MONTH;
   const tx = S.tx.filter((t) => inMonth(t.date));
   const rec = sum(tx.filter((t) => t.kind === 'r'));
   const desp = sum(tx.filter((t) => t.kind === 'd'));
@@ -379,7 +384,9 @@ document.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click',
   m += Number(b.dataset.m);
   if (m < 1) { m = 12; y--; }
   if (m > 12) { m = 1; y++; }
-  S.month = `${y}-${pad(m)}`;
+  const next = `${y}-${pad(m)}`;
+  if (next < START_MONTH) return;
+  S.month = next;
   render();
 }));
 
@@ -399,7 +406,7 @@ $('f-tx').addEventListener('submit', async (e) => {
     payment: card_id ? 'Cartão' : pay, card_id, trip_id: $('tx-trip').value || null,
   };
   const desc = $('tx-desc').value.trim();
-  const date = $('tx-date').value || today();
+  const date = $('tx-date').value || [today(), START_DATE].sort().pop();
   const cents = Math.round(total * 100);
   const each = Math.floor(cents / n);
   const rows = Array.from({ length: n }, (_, i) => ({
@@ -412,7 +419,7 @@ $('f-tx').addEventListener('submit', async (e) => {
   }));
   const { error } = await sb.from('transactions').insert(rows);
   if (error) { fail('app-msg', error); return; }
-  e.target.reset(); $('tx-date').value = today(); $('f-tx').hidden = true;
+  e.target.reset(); $('tx-date').value = [today(), START_DATE].sort().pop(); $('f-tx').hidden = true;
   say('app-msg', n > 1 ? `Lançamento salvo em ${n} parcelas.` : 'Lançamento salvo.', 'ok');
   reload();
 });
