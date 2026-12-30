@@ -69,7 +69,9 @@ async function enter() {
     const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if (aal && aal.nextLevel === 'aal2' && aal.currentLevel !== 'aal2') { show('mfa'); $('mfa-code').focus(); return; }
 
-    if (needPasswordFromLink && !sessionStorage.getItem('pw-set')) { show('password'); return; }
+    const fromLink = needPasswordFromLink && !sessionStorage.getItem('pw-set');
+    const provisional = S.user.user_metadata?.pw_ok !== true;
+    if (fromLink || provisional) { askPassword(fromLink ? 'link' : 'provisional'); return; }
 
     await sb.rpc('accept_invites', { p_display_name: S.user.email.split('@')[0] });
     const { data: mem, error } = await sb.from('members')
@@ -132,13 +134,31 @@ $('f-mfa').addEventListener('submit', async (e) => {
   enter();
 });
 
+// Senha definida pelo link do convite ou trocada no primeiro login.
+// Contas criadas no painel da Supabase com senha provisória não têm a marca pw_ok
+// e caem aqui até a pessoa escolher a própria senha.
+function askPassword(kind) {
+  const provisional = kind === 'provisional';
+  $('pw-title').textContent = provisional ? 'Troque a senha provisória' : 'Defina sua senha';
+  $('pw-why').hidden = !provisional;
+  say('pw-msg', '');
+  show('password');
+  $('np1').focus();
+}
+
+function passwordError(error) {
+  if (error?.code === 'same_password') return 'A nova senha precisa ser diferente da provisória.';
+  if (error?.code === 'weak_password') return 'Essa senha é fraca. Use pelo menos 10 caracteres.';
+  return null;
+}
+
 $('f-password').addEventListener('submit', async (e) => {
   e.preventDefault();
   const a = $('np1').value, b = $('np2').value;
   if (a !== b) { say('pw-msg', 'As duas senhas não são iguais.'); return; }
-  const { error } = await sb.auth.updateUser({ password: a });
+  const { error } = await sb.auth.updateUser({ password: a, data: { pw_ok: true } });
   $('np1').value = ''; $('np2').value = '';
-  if (error) { fail('pw-msg', error); return; }
+  if (error) { const m = passwordError(error); if (m) say('pw-msg', m); else fail('pw-msg', error); return; }
   sessionStorage.setItem('pw-set', '1');
   history.replaceState(null, '', location.pathname + '#painel');
   enter();
@@ -479,9 +499,9 @@ $('f-me').addEventListener('submit', async (e) => {
 
 $('f-newpass').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const { error } = await sb.auth.updateUser({ password: $('mp1').value });
+  const { error } = await sb.auth.updateUser({ password: $('mp1').value, data: { pw_ok: true } });
   $('mp1').value = '';
-  if (error) { fail('app-msg', error); return; }
+  if (error) { const m = passwordError(error); if (m) say('app-msg', m); else fail('app-msg', error); return; }
   say('app-msg', 'Senha trocada.', 'ok');
 });
 

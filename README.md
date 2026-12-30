@@ -47,6 +47,8 @@ Os passos abaixo criam contas e mexem no domínio, então são feitos por você.
 2. No painel da Supabase, em **Authentication › Users › Add user › Send invitation**, convide o mesmo e-mail.
 3. A pessoa abre o link, define a senha e já entra na família. Depois ela liga o segundo fator em **Família**.
 
+Se o e-mail do convite não chegar, crie a conta em **Add user › Create new user** com uma senha provisória e **Auto confirm user** marcado. No primeiro login o site pede para a pessoa trocar essa senha por uma só dela, e depois a coloca na família.
+
 ### 6. Depois que os dois tiverem o segundo fator
 
 No fim de `supabase/schema.sql` há um bloco comentado que passa a exigir o código do app autenticador para ler qualquer dado. Rode esse bloco no SQL Editor só quando os dois já tiverem o segundo fator ligado.
