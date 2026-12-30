@@ -115,3 +115,22 @@ code{overflow-wrap:anywhere}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--sub);white-space:normal}.stack td:empty{display:none}.stack td.n{text-align:start}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .ib:disabled{opacity:.35;cursor:not-allowed}
+
+/* Carrossel do resumo do mês */
+.deck{min-width:0}
+.slides{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;gap:12px;border-radius:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:pointer}
+.slides::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;background-image:radial-gradient(circle at 92% 8%,rgba(255,255,255,.35) 0 18%,transparent 19%),linear-gradient(135deg,rgba(255,255,255,.18),rgba(0,0,0,.04))}
+.slab .lbl{display:block;font-size:13px;font-weight:600;opacity:.8}
+.slab .big2 b{font-size:22px}
+.prog{height:12px;border-radius:7px;background:rgba(16,20,24,.15);overflow:hidden}
+.prog i{display:block;height:100%;background:#101418;border-radius:7px}
+.pie-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.legend{list-style:none;margin:0;padding:0;font-size:14px;font-weight:600;display:grid;gap:6px;min-width:0;flex:1}
+.legend li{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:8px;align-items:center}
+.legend i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(16,20,24,.35)}
+.legend em{font-style:normal;white-space:nowrap}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.dots button{width:44px;height:24px;border:0;background:transparent;padding:0;display:flex;align-items:center;justify-content:center}
+.dots button::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--line);transition:width .2s}
+.dots button[aria-selected=true]::after{width:22px;border-radius:5px;background:var(--ink)}

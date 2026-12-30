@@ -294,6 +294,8 @@ function renderPainel() {
     else if (S.openCat === d.dataset.cat) S.openCat = null;
   }));
 
+  renderSlides(rec, desp, sum(open), cats);
+
   const t0 = today();
   const prox = S.bills.filter((b) => !b.paid_at).slice(0, 5);
   $('prox').innerHTML = prox.length ? prox.map((b) => `<li><div class="t"><b>${esc(b.name)}</b><span>vence ${fdShort(b.due_date)}</span></div>${b.due_date < t0 ? '<span class="tag late">vencida</span>' : ''}<span class="amt">${brl(b.amount)}</span></li>`).join('') : '<li class="muted">Nenhuma conta em aberto.</li>';
@@ -301,6 +303,61 @@ function renderPainel() {
   const next = S.trips.find((t) => t.end_date >= t0);
   $('ptrip').innerHTML = next ? tripSummary(next) + '<p><a href="#viagens">Ver reservas</a></p>' : '<p class="muted">Nenhuma viagem marcada. <a href="#viagens">Adicionar</a></p>';
 }
+
+// Slides 2 e 3 do cartão amarelo: pago x a pagar e a pizza de gastos por categoria.
+const PIE = ['#101418', '#5b4a00', '#ffffff', '#8a6d00', '#3d4752', '#c9a400'];
+function renderSlides(rec, pago, falta, cats) {
+  const sobra = rec - pago - falta;
+  $('s-pago').textContent = brl(pago);
+  $('s-falta').textContent = brl(falta);
+  $('s-sobra').textContent = brl(sobra);
+  $('s-sobra-note').textContent = rec > 0 ? `receitas ${brl(rec)} − pago − falta pagar` : 'Sem receitas lançadas neste mês.';
+  const tot = pago + falta;
+  $('s-prog').style.width = `${tot > 0 ? Math.round((pago / tot) * 100) : 0}%`;
+
+  // Pizza: as 5 maiores categorias e o resto em "Outras".
+  const top = cats.slice(0, 5).map((x) => ({ name: x.c.name, g: x.g }));
+  const resto = sum(cats.slice(5).map((x) => ({ amount: x.g })));
+  if (resto > 0) top.push({ name: 'Outras', g: resto });
+  const total = top.reduce((a, x) => a + x.g, 0);
+  const R = 15.9155; // circunferência 100
+  let acc = 0;
+  $('s-pie').innerHTML = total > 0
+    ? `<circle cx="21" cy="21" r="${R}" fill="none" stroke="rgba(16,20,24,.12)" stroke-width="8"></circle>` + top.map((x, i) => {
+        const pct = (x.g / total) * 100;
+        const seg = `<circle cx="21" cy="21" r="${R}" fill="none" stroke="${PIE[i % PIE.length]}" stroke-width="8" stroke-dasharray="${pct.toFixed(3)} ${(100 - pct).toFixed(3)}" stroke-dashoffset="${(25 - acc).toFixed(3)}"></circle>`;
+        acc += pct; return seg;
+      }).join('')
+    : `<circle cx="21" cy="21" r="${R}" fill="none" stroke="rgba(16,20,24,.15)" stroke-width="8"></circle>`;
+  $('s-pie').setAttribute('aria-label', total > 0 ? 'Gastos: ' + top.map((x) => `${x.name} ${Math.round((x.g / total) * 100)}%`).join(', ') : 'Nenhum gasto neste mês');
+  $('s-legend').innerHTML = total > 0
+    ? top.map((x, i) => `<li><i style="background:${PIE[i % PIE.length]}"></i><span>${esc(x.name)}</span><em>${Math.round((x.g / total) * 100)}%</em></li>`).join('')
+    : '<li class="muted">Nenhum gasto neste mês.</li>';
+}
+
+function slideIndex() {
+  const el = $('slides');
+  return Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+}
+function markDot() {
+  const i = slideIndex();
+  document.querySelectorAll('.dots button').forEach((b, j) => b.setAttribute('aria-selected', String(j === i)));
+}
+function goSlide(i) {
+  const el = $('slides');
+  const n = el.children.length;
+  const left = ((i + n) % n) * el.clientWidth;
+  if (el.scrollTo) el.scrollTo({ left }); else el.scrollLeft = left;
+  setTimeout(markDot, 350);
+}
+$('slides').addEventListener('scroll', () => { clearTimeout(markDot.t); markDot.t = setTimeout(markDot, 80); }, { passive: true });
+$('slides').addEventListener('click', () => goSlide(slideIndex() + 1));
+$('slides').addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') { e.preventDefault(); goSlide(slideIndex() + 1); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); goSlide(slideIndex() - 1); }
+});
+document.querySelectorAll('.dots button').forEach((b) => b.addEventListener('click', () => goSlide(Number(b.dataset.slide))));
+markDot();
 
 function tripSpent(t) {
   return sum(S.bookings.filter((b) => b.trip_id === t.id)) + sum(S.tx.filter((x) => x.trip_id === t.id && x.kind === 'd'));

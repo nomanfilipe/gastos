@@ -103,8 +103,19 @@
 <div class="top"><h1>Painel do mês</h1>
 <div class="mon"><button class="ib" type="button" data-m="-1" aria-label="Mês anterior">‹</button><b id="mlabel"></b><button class="ib" type="button" data-m="1" aria-label="Próximo mês">›</button></div></div>
 <div class="hero">
-<div class="slab"><small>Saldo do mês</small><div class="big" id="saldo"></div>
+<div class="deck">
+<div class="slides" id="slides" tabindex="0" aria-roledescription="carrossel" aria-label="Resumo do mês. Deslize ou toque para ver o próximo.">
+<div class="slab slide" aria-roledescription="slide" aria-label="1 de 3: saldo"><small>Saldo do mês</small><div class="big" id="saldo"></div>
 <div class="row"><div><span>Receitas</span><b id="rec"></b></div><div><span>Despesas</span><b id="desp"></b></div><div><span>Contas em aberto no mês</span><b id="apagar"></b></div></div></div>
+<div class="slab slide" aria-roledescription="slide" aria-label="2 de 3: pago e a pagar"><small>Fechamento do mês</small>
+<div class="row big2"><div><span>Já pago</span><b id="s-pago"></b></div><div><span>Falta pagar</span><b id="s-falta"></b></div></div>
+<div class="prog" aria-hidden="true"><i id="s-prog"></i></div>
+<div><span class="lbl">Vai sobrar no mês</span><div class="big" id="s-sobra"></div><span class="lbl" id="s-sobra-note"></span></div></div>
+<div class="slab slide" aria-roledescription="slide" aria-label="3 de 3: para onde foi o dinheiro"><small>Para onde foi o dinheiro</small>
+<div class="pie-wrap"><svg id="s-pie" viewBox="0 0 42 42" width="132" height="132" role="img"></svg><ul class="legend" id="s-legend"></ul></div></div>
+</div>
+<div class="dots" role="tablist" aria-label="Escolher slide"><button type="button" role="tab" data-slide="0" aria-label="Saldo"></button><button type="button" role="tab" data-slide="1" aria-label="Pago e a pagar"></button><button type="button" role="tab" data-slide="2" aria-label="Para onde foi o dinheiro"></button></div>
+</div>
 <div class="card"><h2>Gasto por categoria</h2><div id="cats"></div></div>
 </div>
 <div class="grid2">
