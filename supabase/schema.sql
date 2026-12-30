@@ -199,6 +199,14 @@ alter table public.bills enable row level security;
 -- Visitante sem login não lê nem grava nada.
 revoke all on all tables in schema public from anon;
 
+-- Projetos novos da Supabase não dão acesso automático da API às tabelas.
+-- Sem isto, quem está logado recebe "permission denied" (as regras abaixo continuam valendo).
+grant usage on schema public to authenticated;
+grant select, update on public.families to authenticated;
+grant select, delete on public.members to authenticated;
+grant select, insert, update, delete on public.invites to authenticated;
+grant select, insert, update, delete on public.categories, public.cards, public.trips, public.trip_bookings, public.transactions, public.bills to authenticated;
+
 -- families: membros leem; só o admin renomeia. Criação só pela função create_family.
 drop policy if exists families_select on public.families;
 create policy families_select on public.families for select to authenticated using (public.is_member(id));
