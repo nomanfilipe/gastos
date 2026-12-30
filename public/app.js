@@ -50,7 +50,7 @@ const needPasswordFromLink = /type=(invite|recovery)/.test(location.hash);
 const S = {
   user: null, family: null, role: 'member', members: [], invites: [],
   cats: [], cards: [], trips: [], bookings: [], tx: [], bills: [],
-  month: today().slice(0, 7),
+  month: today().slice(0, 7), openCat: null,
 };
 
 const SCREENS = ['loading', 'config', 'login', 'mfa', 'password', 'setup', 'app'];
@@ -265,14 +265,29 @@ function renderPainel() {
   $('desp').textContent = brl(desp);
   $('apagar').textContent = brl(sum(open));
 
-  const cats = S.cats.filter((c) => c.kind === 'd');
-  $('cats').innerHTML = cats.map((c) => {
-    const g = sum(tx.filter((t) => t.kind === 'd' && t.category_id === c.id));
+  // Só categorias com gasto no mês, da maior para a menor. A barra é proporcional
+  // ao orçamento quando houver; sem orçamento, à maior categoria do mês.
+  // Tocar na categoria abre os lançamentos dela.
+  const cats = S.cats.filter((c) => c.kind === 'd')
+    .map((c) => ({ c, items: tx.filter((t) => t.kind === 'd' && t.category_id === c.id) }))
+    .map((x) => ({ ...x, g: sum(x.items) }))
+    .filter((x) => x.g > 0)
+    .sort((a, b) => b.g - a.g);
+  const semCat = tx.filter((t) => t.kind === 'd' && !S.cats.some((c) => c.id === t.category_id));
+  if (semCat.length) cats.push({ c: { id: '', name: 'Sem categoria', budget: 0 }, items: semCat, g: sum(semCat) });
+  const maior = Math.max(0, ...cats.map((x) => x.g));
+  $('cats').innerHTML = cats.map(({ c, items, g }) => {
     const orc = Number(c.budget);
-    const pct = orc > 0 ? Math.min(100, (g / orc) * 100) : (g > 0 ? 100 : 0);
+    const pct = orc > 0 ? Math.min(100, (g / orc) * 100) : (maior > 0 ? Math.max(2, (g / maior) * 100) : 0);
     const label = orc > 0 ? `${brl(g)} de ${brl(orc)}` : brl(g);
-    return `<div class="cat"><span>${esc(c.name)}</span><div class="track" role="img" aria-label="${esc(c.name)}: ${esc(label)}"><div class="fill${orc > 0 && g > orc ? ' over' : ''}" style="width:${pct}%"></div></div><em>${esc(label)}</em></div>`;
-  }).join('') || '<p class="muted">Nenhuma categoria.</p>';
+    const linhas = items.slice().sort((a, b) => b.date.localeCompare(a.date) || b.amount - a.amount)
+      .map((t) => `<li><span class="d">${fdShort(t.date)}</span><span class="t">${esc(t.description)}</span><span class="amt">${brl(t.amount)}</span></li>`).join('');
+    return `<details class="catd"${S.openCat === c.id ? ' open' : ''} data-cat="${esc(c.id)}"><summary class="cat"><span>${esc(c.name)} <small class="muted">(${items.length})</small></span><div class="track" role="img" aria-label="${esc(c.name)}: ${esc(label)}"><div class="fill${orc > 0 && g > orc ? ' over' : ''}" style="width:${pct}%"></div></div><em>${esc(label)}</em></summary><ul class="catlist">${linhas}</ul></details>`;
+  }).join('') || '<p class="muted">Nenhum gasto neste mês.</p>';
+  document.querySelectorAll('#cats details').forEach((d) => d.addEventListener('toggle', () => {
+    if (d.open) { S.openCat = d.dataset.cat; document.querySelectorAll('#cats details[open]').forEach((o) => { if (o !== d) o.open = false; }); }
+    else if (S.openCat === d.dataset.cat) S.openCat = null;
+  }));
 
   const t0 = today();
   const prox = S.bills.filter((b) => !b.paid_at).slice(0, 5);
